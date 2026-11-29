@@ -25,6 +25,7 @@ namespace TEngine.Editor
             if (string.IsNullOrEmpty(_identityKey))
             {
                 _identityKey = DateTime.Now.ToString("yyyyMMddHHmmss");
+                EditorPrefs.SetString(PREF_KEY, _identityKey);
             }
         }
 

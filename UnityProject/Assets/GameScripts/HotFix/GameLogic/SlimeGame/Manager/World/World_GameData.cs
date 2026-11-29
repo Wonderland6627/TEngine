@@ -134,12 +134,27 @@ namespace GameLogic
         /// </summary>
         public async UniTask<bool> Login()
         {
-            // 检查是否需要登录
+#if UNITY_EDITOR
+            // 编辑器以工具栏 ID 和当前环境为准；身份未变化且 Token 有效时复用登录状态。
+            string editorIdentity = EditorPlatformAdapter.CurrentIdentityKey;
+            if (NetManager.Instance.IsEditorTokenValidFor(editorIdentity))
+            {
+                Log.Info($"[World] Reusing editor token for identity: {editorIdentity}");
+                return true;
+            }
+
+            if (!string.IsNullOrEmpty(NetManager.Instance.AuthToken))
+            {
+                Log.Info("[World] Editor identity changed or token expired, clearing cached token");
+                NetManager.Instance.ClearToken();
+            }
+#else
             if (!NetManager.Instance.NeedLogin)
             {
                 Log.Info($"[World] Using cached token, remaining: {NetManager.Instance.GetTokenRemainingSeconds()}s");
                 return true;
             }
+#endif
             
             Log.Info("[World] Starting platform login");
             bool success = await PlatformManager.Login();

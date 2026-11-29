@@ -12,6 +12,23 @@ namespace GameLogic.Network
         public string PlatformName => "Editor";
         
         public bool RequiresSDKInit => false;
+
+        /// <summary>
+        /// 获取编辑器工具栏中当前填写的身份 ID。
+        /// </summary>
+        public static string CurrentIdentityKey
+        {
+            get
+            {
+#if UNITY_EDITOR
+                string identityKey = UnityEditor.EditorPrefs.GetString(PREF_KEY, "");
+                identityKey = string.IsNullOrEmpty(identityKey) ? "" : identityKey.Trim();
+                return string.IsNullOrEmpty(identityKey) ? "default" : identityKey;
+#else
+                return "default";
+#endif
+            }
+        }
         
         public UniTask<bool> InitSDK()
         {
@@ -20,12 +37,7 @@ namespace GameLogic.Network
         
         public UniTask<string> GetLoginCode()
         {
-#if UNITY_EDITOR
-            var editorCode = UnityEditor.EditorPrefs.GetString(PREF_KEY, "");
-            if (string.IsNullOrEmpty(editorCode)) editorCode = "default";
-            return UniTask.FromResult(editorCode);
-#endif
-            return UniTask.FromResult("default");
+            return UniTask.FromResult(CurrentIdentityKey);
         }
     }
 }

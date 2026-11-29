@@ -42,6 +42,7 @@ namespace GameLogic.Network
         // 配置
         private const string KEY_AUTH_TOKEN_LEGACY = "NetManager_AuthToken";
         private const string KEY_SERVER_TYPE = "NetManager_ServerType";
+        private const string KEY_EDITOR_IDENTITY_PREFIX = "NetManager_EditorIdentity_";
         
         // 网络配置
         private const int REQUEST_TIMEOUT = 30;     // 请求超时时间（秒）
@@ -243,6 +244,14 @@ namespace GameLogic.Network
             return $"NetManager_AuthToken_{serverType}";
         }
 
+        /// <summary>
+        /// 获取编辑器 Token 绑定的身份 ID。每个环境单独保存。
+        /// </summary>
+        private static string EditorIdentityKey(ServerType serverType)
+        {
+            return $"{KEY_EDITOR_IDENTITY_PREFIX}{serverType}";
+        }
+
         private void BindAuthTokenForCurrentServer()
         {
             _cachedTokenExpireTime = null;
@@ -337,6 +346,40 @@ namespace GameLogic.Network
                 PlayerPrefs.Save();
             }
         }
+
+        /// <summary>
+        /// 当前环境上次成功登录的编辑器身份 ID。
+        /// </summary>
+        public string EditorIdentity
+        {
+            get => PlayerPrefs.GetString(EditorIdentityKey(_currentServerType), "");
+            set
+            {
+                string key = EditorIdentityKey(_currentServerType);
+                if (string.IsNullOrEmpty(value))
+                {
+                    PlayerPrefs.DeleteKey(key);
+                }
+                else
+                {
+                    PlayerPrefs.SetString(key, value);
+                }
+                PlayerPrefs.Save();
+            }
+        }
+
+        /// <summary>
+        /// 判断当前环境的编辑器 Token 是否属于指定身份且仍然有效。
+        /// </summary>
+        public bool IsEditorTokenValidFor(string identity)
+        {
+            if (string.IsNullOrEmpty(identity) || EditorIdentity != identity)
+            {
+                return false;
+            }
+
+            return !NeedLogin;
+        }
         
         /// <summary>
         /// 清除Token（登出时调用）
@@ -344,6 +387,7 @@ namespace GameLogic.Network
         public void ClearToken()
         {
             AuthToken = null;
+            EditorIdentity = null;
             _cachedTokenExpireTime = null;
             Log.Info("[NetManager] Token cleared");
         }

@@ -152,6 +152,10 @@ namespace GameLogic
 
             // 保存token
             NetManager.Instance.AuthToken = response.data.token;
+            if (string.Equals(platform, "Editor", StringComparison.OrdinalIgnoreCase))
+            {
+                NetManager.Instance.EditorIdentity = code;
+            }
             Log.Info($"[PlatformManager] LoginWithCode success ({platform}): openid={response.data.openid}, token saved");
             
             // 更新本地用户信息（如果需要，可以在外部处理）
