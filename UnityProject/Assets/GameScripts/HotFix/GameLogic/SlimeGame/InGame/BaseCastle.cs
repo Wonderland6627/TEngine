@@ -334,16 +334,21 @@ partial class BaseCastle
 
     private void OnDragArrow(Vector2 mousePos)
     {
-        Vector2 originPos = RectTransformUtility.WorldToScreenPoint(GameModule.UI.UICamera, transform.position);
-        Vector2 dir = mousePos - originPos;
-        Rect uiRootRect = UIModule.UIRootStatic.RectTransform().rect;
-        float resolution = uiRootRect.height / uiRootRect.width ;
-        float distance = Vector2.Distance(originPos, mousePos) / resolution * 1.35f;
-        m_rectDragArrow.sizeDelta = new Vector2(distance, m_rectDragArrow.sizeDelta.y);
+        RectTransform parent = m_rectDragArrow.parent as RectTransform;
+        if (parent == null)
+        {
+            return;
+        }
+        if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(
+                parent, mousePos, GameModule.UI.UICamera, out Vector2 localMouse))
+        {
+            return;
+        }
+
+        Vector2 dir = localMouse - m_rectDragArrow.anchoredPosition;
+        m_rectDragArrow.sizeDelta = new Vector2(dir.magnitude, m_rectDragArrow.sizeDelta.y);
         float angle = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
         m_rectDragArrow.localRotation = Quaternion.Euler(0, 0, angle);
-
-        // Log.Info($"originPos = {originPos}, mousePos = {mousePos}, dir = {dir}, angle = {angle}, distance = {distance}, sizeDelta = {m_rectDragArrow.sizeDelta}, resolution = {resolution}");
     }
 
     private void HideDragArrow()
